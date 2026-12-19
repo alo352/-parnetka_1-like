@@ -1,48 +1,5 @@
-from pathlib import Path
-
-html = r'''<!DOCTYPE html>
-<html lang="tg">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TEAM_M.1 • Admin Dashboard</title>
+<!doctype html>
+<html lang="tg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TEAM_M.1 • Admin</title>
 <style>
-:root{--bg:#090812;--panel:#141225;--purple:#8b5cf6;--pink:#d946ef;--text:#f5f3ff;--muted:#a09bb9;--line:#2d2943;--green:#34d399;--orange:#fbbf24}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#281447,transparent 35%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,sans-serif}.wrap{max-width:1200px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;gap:12px}.brand{display:flex;align-items:center;gap:12px;font-weight:850;font-size:19px}.logo{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,var(--purple),var(--pink));box-shadow:0 0 22px #8b5cf655}.tag{border:1px solid #4b3b70;border-radius:12px;background:#1b1630;padding:10px 13px;color:#c4b5fd}.layout{display:grid;grid-template-columns:220px 1fr;gap:20px}.side,.card{background:linear-gradient(180deg,#151326,#100f1b);border:1px solid var(--line);border-radius:18px}.side{padding:14px;height:max-content}.nav{display:grid;gap:7px}.nav a{padding:12px;border-radius:11px;color:var(--muted);text-decoration:none}.nav a.active,.nav a:hover{background:#2a2044;color:white;border:1px solid #6d48b5}h1{font-size:27px;margin:0 0 6px}p.sub{margin:0 0 20px;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:16px}.card{padding:17px}.label{color:var(--muted);font-size:13px}.value{font-size:25px;font-weight:850;margin-top:8px}.purple{color:#c4b5fd}.green{color:var(--green)}.amber{color:var(--orange)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card h2{font-size:17px;margin:0 0 15px}.field{margin:11px 0}.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}.field input,.field select{width:100%;padding:12px;border-radius:10px;background:#0b0a14;border:1px solid #37314e;color:white}.btn{border:0;border-radius:10px;padding:12px 15px;background:linear-gradient(90deg,var(--purple),var(--pink));color:white;font-weight:800;cursor:pointer}.btn.secondary{background:#29243d;border:1px solid #403858}.btnrow{display:flex;gap:9px;flex-wrap:wrap}.tablewrap{overflow-x:auto}.table{width:100%;border-collapse:collapse}.table th,.table td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);font-size:13px;white-space:nowrap}.table th{color:var(--muted)}.badge{border-radius:20px;padding:5px 8px;background:#123126;color:var(--green);font-size:11px}.badge.pending{background:#392d14;color:var(--orange)}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}.section{margin-top:15px}
-@media(max-width:800px){.wrap{padding:13px}.layout{grid-template-columns:1fr}.nav{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}h1{font-size:23px}}
-</style>
-</head><body><div class="wrap">
-<header class="top"><div class="brand"><div class="logo">M1</div><div>TEAM_M.1 <span style="color:#a78bfa">ADMIN</span></div></div><div class="tag">🛡️ Admin panel · Demo</div></header>
-<div class="layout">
-<aside class="side"><nav class="nav"><a class="active" href="#">📊 Overview</a><a href="#orders">📦 Orders</a><a href="#users">👥 Users</a><a href="#prices">💰 Prices</a><a href="#settings">🔌 API Settings</a><a href="#payments">💳 Payments</a></nav></aside>
-<main><h1>Admin Dashboard</h1><p class="sub">Панели идоракунии сайт ва фармоишҳои Free Fire Likes.</p>
-<section class="stats">
-<div class="card"><div class="label">Фармоишҳо</div><div class="value purple">1,284</div></div>
-<div class="card"><div class="label">Корбарон</div><div class="value">642</div></div>
-<div class="card"><div class="label">Даромад (Demo)</div><div class="value green">18,450 ⭐</div></div>
-<div class="card"><div class="label">Дар интизорӣ</div><div class="value amber">12</div></div>
-</section>
-<section class="grid">
-<div class="card" id="prices"><h2>💰 Идоракунии нархҳо</h2>
-<div class="field"><label>Миқдори Likes</label><select id="likes"><option value="5000">5,000 Likes</option><option value="10000">10,000 Likes</option><option value="15000">15,000 Likes</option><option value="20000">20,000 Likes</option></select></div>
-<div class="field"><label>Нарх (Telegram Stars)</label><input id="price" type="number" min="1" value="220"></div><div class="btnrow"><button class="btn" id="savePrice">Нархро нигоҳ доштан</button></div><p class="hint">Дар ин демо нарх танҳо дар браузер намоиш мешавад; базаи доимӣ пайваст нест.</p></div>
-<div class="card" id="settings"><h2>🔌 Пайвасти API</h2>
-<div class="field"><label>API Status</label><input readonly value="Ҳанӯз пайваст нашудааст"></div>
-<div class="field"><label>Backend endpoint</label><input placeholder="Масалан: /api/orders (на URL-и махфӣ)"></div><div class="btnrow"><button class="btn secondary" onclick="alert('Ин макет аст. Пайвасти воқеии API дар backend танзим мешавад.')">Санҷиши API</button></div>
-<p class="hint">API key ва token-ро дар ин интерфейс ё файли frontend нанависед. Онҳо бояд дар муҳити сервер нигоҳ дошта шаванд.</p></div>
-</section>
-<section class="card section" id="orders"><h2>📦 Фармоишҳои охирин</h2><div class="tablewrap"><table class="table"><thead><tr><th>Order ID</th><th>UID</th><th>Package</th><th>Cost</th><th>Status</th><th>Action</th></tr></thead><tbody>
-<tr><td>#1048</td><td>782*****21</td><td>5,000 Likes</td><td>220 ⭐</td><td><span class="badge">Completed</span></td><td><button class="btn secondary" onclick="alert('Демо: тафсилоти фармоиш')">Дидан</button></td></tr>
-<tr><td>#1047</td><td>619*****08</td><td>10,000 Likes</td><td>418 ⭐</td><td><span class="badge pending">Pending</span></td><td><button class="btn secondary" onclick="alert('Демо: амалҳо танҳо баъд аз backend фаъол мешаванд')">Идора</button></td></tr>
-<tr><td>#1046</td><td>934*****66</td><td>20,000 Likes</td><td>836 ⭐</td><td><span class="badge">Completed</span></td><td><button class="btn secondary" onclick="alert('Демо: тафсилоти фармоиш')">Дидан</button></td></tr>
-</tbody></table></div></section>
-<section class="card section" id="users"><h2>👥 Корбарон</h2><div class="tablewrap"><table class="table"><thead><tr><th>User</th><th>Balance</th><th>Orders</th><th>Status</th></tr></thead><tbody><tr><td>user_1001</td><td>50 ⭐</td><td>8</td><td><span class="badge">Active</span></td></tr><tr><td>user_1002</td><td>0 ⭐</td><td>3</td><td><span class="badge">Active</span></td></tr></tbody></table></div></section>
-<section class="card section" id="payments"><h2>💳 Пардохтҳо</h2><p class="hint">Бахши пардохт дар ин версия намоишӣ аст. Барои қабул кардани маблағ бояд provider-и мувофиқ ва callback-и серверӣ пайваст карда шавад.</p></section>
-</main></div></div>
-<script>
-const prices={'5000':220,'10000':418,'15000':627,'20000':836};
-document.getElementById('likes').addEventListener('change',e=>document.getElementById('price').value=prices[e.target.value]||220);
-document.getElementById('savePrice').addEventListener('click',()=>{const likes=document.getElementById('likes').value,price=Number(document.getElementById('price').value);if(!Number.isFinite(price)||price<1){alert('Нархро дуруст ворид кунед.');return}prices[likes]=price;alert('Нарх дар макет нав шуд. Барои нигоҳдории доимӣ backend/database лозим аст.')});
-</script></body></html>'''
-path = Path("/mnt/data/team_m1_admin_dashboard.html")
-path.write_text(html, encoding="utf-8")
-print(f"Admin Dashboard сохта шуд: {path}")
+body{margin:0;background:#090812;color:#f5f3ff;font:15px system-ui}.wrap{max-width:900px;margin:6vh auto;padding:18px}.card{background:#151326;border:1px solid #302944;border-radius:16px;padding:22px}.btn{background:linear-gradient(90deg,#8b5cf6,#d946ef);color:white;border:0;padding:12px 18px;border-radius:9px;font-weight:800}.muted{color:#aaa4c2}.warn{color:#fda4af}
+</style></head><body><main class="wrap"><div class="card"><h1>🛡️ TEAM_M.1 Admin</h1><p class="warn">Ин саҳифа ҳоло танҳо саҳифаи огоҳӣ аст. Он ҳанӯз Admin-и муҳофизатшуда нест.</p><p class="muted">Пеш аз фаъол кардани идоракунии корбарон, баланс, нархҳо ва фармоишҳо бояд Backend санҷиши Firebase ID token ва ҳуқуқи Admin-ро иҷро кунад. Танҳо пинҳон кардани URL амният намедиҳад.</p><p>Ҳоло аз ин саҳифа амалиёти молиявӣ ё тағйири баланс иҷро намешавад.</p><a href="/"><button class="btn">Бозгашт ба сайт</button></a></div></main></body></html>
