@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TEAM_M.1 • Likes Dashboard</title>
+<style>
+:root{--bg:#090812;--panel:#12111f;--panel2:#19172a;--purple:#8b5cf6;--pink:#d946ef;--text:#f5f3ff;--muted:#9a97b5;--line:#29263d;--green:#34d399}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#251344 0,transparent 35%),var(--bg);color:var(--text);font:15px Inter,system-ui,-apple-system,sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:19px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--purple),var(--pink));display:grid;place-items:center;font-weight:900;box-shadow:0 0 24px #8b5cf655}.user{border:1px solid var(--line);background:var(--panel);padding:10px 13px;border-radius:12px;color:#ddd6fe}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:20px}.side,.card{background:linear-gradient(180deg,#151326,#100f1b);border:1px solid var(--line);border-radius:18px}.side{padding:15px;height:max-content}.nav{display:flex;flex-direction:column;gap:7px}.nav a{color:var(--muted);text-decoration:none;padding:12px;border-radius:11px}.nav a.active,.nav a:hover{background:#2a2044;color:white}.nav a.active{border:1px solid #6d48b5}
+h1{margin:0 0 7px;font-size:27px}p.sub{margin:0 0 22px;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}.card{padding:18px}.stat-label{color:var(--muted);font-size:13px}.stat-value{font-size:25px;font-weight:800;margin-top:9px}.stat-value.purple{color:#c4b5fd}.stat-value.green{color:var(--green)}
+.content{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}.card h2{font-size:17px;margin:0 0 16px}.field{margin:12px 0}.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:7px}.field input,.field select{width:100%;background:#0b0a14;border:1px solid #34304c;border-radius:10px;padding:13px;color:white;outline:none}.field input:focus,.field select:focus{border-color:var(--purple)}.packages{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.pkg{border:1px solid #37304f;background:#171426;border-radius:12px;padding:13px;cursor:pointer}.pkg strong{display:block;font-size:16px}.pkg span{color:#c4b5fd;font-size:13px}.pkg.selected{border-color:var(--purple);background:#271b40;box-shadow:0 0 0 1px #8b5cf655}.btn{border:0;width:100%;padding:14px;border-radius:11px;background:linear-gradient(90deg,var(--purple),var(--pink));color:white;font-weight:800;cursor:pointer;margin-top:10px}.btn:hover{filter:brightness(1.1)}.note{color:var(--muted);font-size:12px;line-height:1.5;margin-top:12px}.orders{margin-top:16px}.table{width:100%;border-collapse:collapse}.table th,.table td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);font-size:13px}.table th{color:var(--muted);font-weight:600}.status{color:var(--green);background:#123126;padding:5px 8px;border-radius:20px;font-size:11px}.empty{color:var(--muted);text-align:center;padding:20px}
+@media(max-width:760px){.wrap{padding:14px}.layout{grid-template-columns:1fr}.side{padding:10px}.nav{display:grid;grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:1fr}.content{grid-template-columns:1fr}.top{align-items:flex-start}.user{font-size:12px}h1{font-size:23px}.table th,.table td{padding:9px 4px;font-size:11px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="logo">M1</div><div>TEAM_M.1 <span style="color:#a78bfa">LIKES</span></div></div>
+    <div class="user">👤 Demo User · <strong id="balanceTop">50 ⭐</strong></div>
+  </header>
+  <div class="layout">
+    <aside class="side">
+      <nav class="nav">
+        <a class="active" href="#">🏠 Dashboard</a><a href="#order">❤️ Buy Likes</a><a href="#orders">📦 My Orders</a><a href="#">💳 Add Balance</a><a href="#">👤 Profile</a><a href="#">⚙️ Settings</a>
+      </nav>
+    </aside>
+    <main>
+      <h1>Dashboard</h1><p class="sub">Хуш омадед! Фармоишҳои Free Fire Likes-ро аз ин ҷо идора кунед.</p>
+      <section class="stats">
+        <div class="card"><div class="stat-label">Баланс</div><div class="stat-value purple" id="balance">50 ⭐</div></div>
+        <div class="card"><div class="stat-label">Фармоишҳои умумӣ</div><div class="stat-value">0</div></div>
+        <div class="card"><div class="stat-label">Фармоишҳои анҷомшуда</div><div class="stat-value green">0</div></div>
+      </section>
+      <section class="content" id="order">
+        <div class="card">
+          <h2>❤️ Фармоиши Likes</h2>
+          <div class="field"><label>Free Fire UID</label><input id="uid" inputmode="numeric" placeholder="UID-и бозингарро нависед"></div>
+          <div class="field"><label>Минтақа (Region)</label><select id="region"><option>Танзим мешавад аз API</option><option>India</option><option>Brazil</option><option>Indonesia</option><option>Middle East</option></select></div>
+          <div class="field"><label>Пакетро интихоб кунед</label>
+            <div class="packages">
+              <div class="pkg selected" data-likes="5000" data-price="220"><strong>5,000 Likes</strong><span>220 ⭐</span></div>
+              <div class="pkg" data-likes="10000" data-price="418"><strong>10,000 Likes</strong><span>418 ⭐</span></div>
+              <div class="pkg" data-likes="15000" data-price="627"><strong>15,000 Likes</strong><span>627 ⭐</span></div>
+              <div class="pkg" data-likes="20000" data-price="836"><strong>20,000 Likes</strong><span>836 ⭐</span></div>
+            </div>
+          </div>
+          <button class="btn" id="orderBtn">Фармоиш додан</button>
+          <div class="note">Ин макети интерфейс аст. Пардохт ва иҷрои воқеии фармоиш ҳанӯз ба API пайваст нашудаанд.</div>
+        </div>
+        <div class="card">
+          <h2>⚡ Хулосаи фармоиш</h2>
+          <div class="field"><label>Пакет</label><input id="summaryLikes" value="5,000 Likes" readonly></div>
+          <div class="field"><label>Арзиш</label><input id="summaryPrice" value="220 ⭐" readonly></div>
+          <div class="field"><label>Бақияи баъд аз фармоиш</label><input id="summaryBalance" value="50 ⭐ (баланс нокифоя)" readonly></div>
+          <p class="note">Барои фаъол кардани фармоиш, аввал система ба backend/API ва базаи маълумот пайваст карда мешавад.</p>
+        </div>
+      </section>
+      <section class="card orders" id="orders"><h2>📦 Фармоишҳои охирин</h2><div class="empty" id="emptyOrders">Ҳоло фармоиш нест.</div></section>
+    </main>
+  </div>
+</div>
+<script>
+let balance=50, selectedLikes=5000, selectedPrice=220, orderCount=0;
+const fmt=n=>n.toLocaleString('en-US');
+document.querySelectorAll('.pkg').forEach(p=>p.addEventListener('click',()=>{
+ document.querySelectorAll('.pkg').forEach(x=>x.classList.remove('selected'));p.classList.add('selected');
+ selectedLikes=+p.dataset.likes;selectedPrice=+p.dataset.price;
+ document.getElementById('summaryLikes').value=fmt(selectedLikes)+' Likes';
+ document.getElementById('summaryPrice').value=selectedPrice+' ⭐';
+ document.getElementById('summaryBalance').value=balance>=selectedPrice?(balance-selectedPrice)+' ⭐':' '+balance+' ⭐ (баланс нокифоя)';
+}));
+document.getElementById('orderBtn').addEventListener('click',()=>{
+ const uid=document.getElementById('uid').value.trim();
+ if(!/^\d{6,15}$/.test(uid)){alert('UID-и дурусти рақамиро ворид кунед.');return}
+ if(balance<selectedPrice){alert('Баланс нокифоя аст. Ин танҳо макет мебошад; пардохт ҳоло фаъол нест.');return}
+ alert('Макет: backend/API ҳанӯз пайваст нашудааст. Фармоиши воқеӣ иҷро нашуд.');
+});
+</script>
+</body>
+</html>
