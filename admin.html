@@ -1,4 +1,6 @@
-<!DOCTYPE html>
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
 <html lang="tg">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -40,4 +42,7 @@
 const prices={'5000':220,'10000':418,'15000':627,'20000':836};
 document.getElementById('likes').addEventListener('change',e=>document.getElementById('price').value=prices[e.target.value]||220);
 document.getElementById('savePrice').addEventListener('click',()=>{const likes=document.getElementById('likes').value,price=Number(document.getElementById('price').value);if(!Number.isFinite(price)||price<1){alert('Нархро дуруст ворид кунед.');return}prices[likes]=price;alert('Нарх дар макет нав шуд. Барои нигоҳдории доимӣ backend/database лозим аст.')});
-</script></body></html>
+</script></body></html>'''
+path = Path("/mnt/data/team_m1_admin_dashboard.html")
+path.write_text(html, encoding="utf-8")
+print(f"Admin Dashboard сохта шуд: {path}")
