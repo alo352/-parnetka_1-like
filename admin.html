@@ -1,5 +1,143 @@
-<!doctype html>
-<html lang="tg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TEAM_M.1 • Admin</title>
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TEAM_M.1 Admin</title>
+
 <style>
-body{margin:0;background:#090812;color:#f5f3ff;font:15px system-ui}.wrap{max-width:900px;margin:6vh auto;padding:18px}.card{background:#151326;border:1px solid #302944;border-radius:16px;padding:22px}.btn{background:linear-gradient(90deg,#8b5cf6,#d946ef);color:white;border:0;padding:12px 18px;border-radius:9px;font-weight:800}.muted{color:#aaa4c2}.warn{color:#fda4af}
-</style></head><body><main class="wrap"><div class="card"><h1>🛡️ TEAM_M.1 Admin</h1><p class="warn">Ин саҳифа ҳоло танҳо саҳифаи огоҳӣ аст. Он ҳанӯз Admin-и муҳофизатшуда нест.</p><p class="muted">Пеш аз фаъол кардани идоракунии корбарон, баланс, нархҳо ва фармоишҳо бояд Backend санҷиши Firebase ID token ва ҳуқуқи Admin-ро иҷро кунад. Танҳо пинҳон кардани URL амният намедиҳад.</p><p>Ҳоло аз ин саҳифа амалиёти молиявӣ ё тағйири баланс иҷро намешавад.</p><a href="/"><button class="btn">Бозгашт ба сайт</button></a></div></main></body></html>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b0814;color:white;
+ font-family:Arial,sans-serif;padding:20px
+}
+.card{
+ max-width:500px;margin:40px auto;
+ background:#171225;padding:25px;border-radius:18px;
+ border:1px solid #39275a
+}
+h1{color:#b78aff;text-align:center}
+input,button{
+ width:100%;padding:13px;margin:9px 0;
+ border-radius:10px;border:1px solid #45345f;
+ background:#0d0a17;color:white
+}
+button{
+ background:linear-gradient(90deg,#7c3aed,#db2777);
+ border:0;font-weight:bold
+}
+#dashboard{display:none}
+.info{color:#aaa;font-size:14px}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="login">
+<h1>TEAM_M.1 ADMIN</h1>
+<p class="info">Ба панели администратор ворид шавед.</p>
+
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+
+<button onclick="login()">Ворид шудан</button>
+<p id="message"></p>
+</div>
+
+<div class="card" id="dashboard">
+<h1>🛡️ ADMIN PANEL</h1>
+<p id="adminInfo">Санҷиши ҳуқуқ...</p>
+
+<hr>
+
+<h3>📊 Dashboard</h3>
+<p>Панели идоракунии TEAM_M.1</p>
+
+<p class="info">
+Ин версия ҳоло танҳо воридшавӣ ва санҷиши Admin-ро иҷро мекунад.
+Идоракунии фармоишҳо ва нархҳо баъд пайваст карда мешавад.
+</p>
+
+<button onclick="logout()">Баромадан</button>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+<script>
+
+// Firebase Web Config-и худро дар ин ҷо гузоред
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_AUTH_DOMAIN",
+  projectId: "YOUR_PROJECT_ID",
+  appId: "YOUR_APP_ID"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+
+async function login(){
+ const email=document.getElementById("email").value;
+ const password=document.getElementById("password").value;
+ const message=document.getElementById("message");
+
+ message.textContent="Дар ҳоли воридшавӣ...";
+
+ try{
+  await auth.signInWithEmailAndPassword(email,password);
+ }catch(error){
+  message.textContent="Хато: "+error.message;
+ }
+}
+
+auth.onAuthStateChanged(async user=>{
+ if(!user){
+  document.getElementById("login").style.display="block";
+  document.getElementById("dashboard").style.display="none";
+  return;
+ }
+
+ try{
+  const token=await user.getIdToken();
+
+  const response=await fetch("/api/admin_check",{
+   headers:{
+    "Authorization":"Bearer "+token
+   }
+  });
+
+  if(response.status===403){
+   alert("Шумо Admin нестед!");
+   await auth.signOut();
+   return;
+  }
+
+  if(!response.ok){
+   alert("Хатои санҷиши Admin. Лутфан боз кӯшиш кунед.");
+   await auth.signOut();
+   return;
+  }
+
+  const data=await response.json();
+
+  if(data.admin===true){
+   document.getElementById("login").style.display="none";
+   document.getElementById("dashboard").style.display="block";
+   document.getElementById("adminInfo").textContent=
+    "Admin тасдиқ шуд: "+user.email;
+  }
+
+ }catch(error){
+  alert("Хатои сервер!");
+  await auth.signOut();
+ }
+});
+
+function logout(){
+ auth.signOut();
+}
+
+</script>
+</body>
+</html>
