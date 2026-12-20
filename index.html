@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TEAM_M.1 • Likes</title>
-
 <style>
 :root{
 --bg:#090812;
@@ -129,39 +128,29 @@ background:#0b0a14;
 }
 </style>
 </head>
-
 <body>
-
 <section id="auth" class="box">
 <div class="brand">🟣 TEAM_M.1 LIKES</div>
-
 <div class="card">
 <h2 id="authTitle">Воридшавӣ</h2>
-
 <div class="field">
 <label>Email</label>
 <input id="email" type="email" autocomplete="email">
 </div>
-
 <div class="field">
 <label>Парол</label>
 <input id="password" type="password" minlength="6" autocomplete="current-password">
 </div>
-
 <button class="btn" id="submitAuth">Ворид шудан</button>
 <button class="btn secondary" id="switchAuth">Сабти ном</button>
-
 <div id="authMsg" class="msg"></div>
 </div>
 </section>
-
 <main id="app" class="wrap hidden">
-
 <header class="top">
 <div class="brand">
 TEAM_M.1 <span style="color:#a78bfa">LIKES</span>
 </div>
-
 <div>
 <span id="who"></span>
 <button class="btn secondary" id="logout" style="width:auto">
@@ -169,43 +158,31 @@ TEAM_M.1 <span style="color:#a78bfa">LIKES</span>
 </button>
 </div>
 </header>
-
 <div class="layout">
-
 <aside class="side nav">
 <a href="#">🏠 Dashboard</a>
 <a href="#buy">❤️ Buy Likes</a>
 <a href="#orders">📦 My Orders</a>
 </aside>
-
 <section>
-
 <h1>Dashboard</h1>
 <p class="muted">Хуш омадед ба TEAM_M.1.</p>
-
 <div class="stats">
 <div class="panel">Баланс<h2>0 ⭐</h2></div>
 <div class="panel">Фармоишҳо<h2>0</h2></div>
 <div class="panel">Анҷомшуда<h2>0</h2></div>
 </div>
-
 <div class="panel" id="buy">
-
 <h3>❤️ Фармоиши Likes</h3>
-
 <label for="uid">Free Fire UID</label>
 <input id="uid" inputmode="numeric" placeholder="UID">
-
 <p class="muted">Пакетро интихоб кунед</p>
-
 <div class="packages" id="packages"></div>
-
 <div class="pricebox">
 <div>
 Миқдор:
 <strong id="selectedAmount">5,000 Likes</strong>
 </div>
-
 <div style="margin-top:8px">
 Нарх:
 <strong id="selectedTJS">40.40 сомонӣ</strong>
@@ -213,32 +190,24 @@ TEAM_M.1 <span style="color:#a78bfa">LIKES</span>
 <strong id="selectedStars">220 ⭐</strong>
 </div>
 </div>
-
 <button class="btn" id="order">
 Фармоиш додан
 </button>
-
 <p class="muted">
 Фармоиши воқеӣ ва пардохт ҳоло фаъол нестанд.
 Backend бояд пайваст шавад.
 </p>
-
 </div>
-
 <div class="panel" id="orders" style="margin-top:14px">
 <h3>📦 Фармоишҳои охирин</h3>
 <p class="muted">Ҳоло фармоиш нест.</p>
 </div>
-
 </section>
 </div>
 </main>
-
 <script type="module">
-
 import{initializeApp}
 from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-
 import{
 getAuth,
 createUserWithEmailAndPassword,
@@ -247,7 +216,6 @@ onAuthStateChanged,
 signOut
 }
 from"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-
 const cfg={
 apiKey:"AIzaSyDs6yx-5VBRkpufmceF_uGI3fASN6epNfg",
 authDomain:"ff-likes-bot-2026.firebaseapp.com",
@@ -257,78 +225,55 @@ storageBucket:"ff-likes-bot-2026.firebasestorage.app",
 messagingSenderId:"768819935032",
 appId:"1:768819935032:web:968d7ea9da8c29b33db3cd"
 };
-
 const auth=getAuth(initializeApp(cfg));
-
 let register=false;
-
 const $=id=>document.getElementById(id);
-
 $("switchAuth").onclick=()=>{
 register=!register;
-
 $("authTitle").textContent=
 register?"Сабти ном":"Воридшавӣ";
-
 $("submitAuth").textContent=
 register?"Сохтани аккаунт":"Ворид шудан";
-
 $("switchAuth").textContent=
 register
 ?"Аллакай аккаунт доред? Ворид шавед"
 :"Сабти ном";
-
 $("authMsg").textContent="";
 };
-
 $("submitAuth").onclick=async()=>{
 let email=$("email").value.trim();
 let password=$("password").value;
-
 $("authMsg").textContent="";
-
 try{
-
 if(!email||password.length<6)
 throw Error("Email ва пароли на кам аз 6 рамзро ворид кунед.");
-
 if(register){
 await createUserWithEmailAndPassword(auth,email,password);
 }else{
 await signInWithEmailAndPassword(auth,email,password);
 }
-
 }catch(e){
-
 $("authMsg").textContent=
 e.code==="auth/email-already-in-use"
 ?"Ин email аллакай сабт шудааст."
 :e.code==="auth/invalid-credential"
 ?"Email ё парол нодуруст аст."
 :e.message;
-
 }
 };
-
 $("logout").onclick=()=>signOut(auth);
-
 onAuthStateChanged(auth,u=>{
-
 $("auth").classList.toggle("hidden",!!u);
 $("app").classList.toggle("hidden",!u);
 $("who").textContent=u?.email||"";
-
 });
-
 const starsPrices = {
   5000: 220,
   10000: 418,
   15000: 627,
   20000: 836
 };
-
 const packs = [];
-
 for (let amount = 200; amount <= 40000; amount += 200) {
   packs.push({
     amount: amount,
@@ -336,75 +281,76 @@ for (let amount = 200; amount <= 40000; amount += 200) {
     stars: starsPrices[amount] || null
   });
 }
-
 let selected=packs[0];
-
 function render(){
-
 const holder=$("packages");
 holder.innerHTML="";
-
 packs.forEach(p=>{
-
 const b=document.createElement("button");
-
 b.type="button";
-
 b.className="pkg"+
 (p.amount===selected.amount?" active":"");
-
 b.innerHTML=`
 <strong>${p.amount.toLocaleString("en-US")} Likes</strong>
 <span>${p.tjs.toFixed(2)} сомонӣ</span>
-<span>${p.stars} ⭐ Stars</span>
+<span>${p.stars ? p.stars+" ⭐ Stars" : "Stars дастрас нест"}</span>
 `;
-
 b.onclick=()=>{
 selected=p;
 render();
 showPrice();
 };
-
 holder.appendChild(b);
-
 });
-
 }
-
 function showPrice(){
-
 $("selectedAmount").textContent=
 selected.amount.toLocaleString("en-US")+" Likes";
-
 $("selectedTJS").textContent=
 selected.tjs.toFixed(2)+" сомонӣ";
-
 $("selectedStars").textContent=
-selected.stars+" ⭐";
-
+selected.stars ? selected.stars+" ⭐" : "Stars дастрас нест";
 }
-
+/* Гирифтани нархҳо аз API */
+async function loadPrices(){
+try{
+const response = await fetch("/api/prices", {
+  cache: "no-store"
+});
+const data = await response.json();
+if(!response.ok || data.success !== true){
+throw new Error("Хатои гирифтани нархҳо");
+}
+packs.forEach(p=>{
+const price = data.prices[String(p.amount)];
+if(price !== undefined && price !== null){
+p.tjs = Number(price);
+}
+});
 render();
 showPrice();
-
+console.log("Нархҳо бомуваффақият гирифта шуданд.");
+}catch(error){
+console.error("Prices error:", error);
+}
+}
+/* Намоиши пакетҳо */
+render();
+showPrice();
+/* Автоматӣ гирифтани нархҳо */
+loadPrices();
+/* Фармоиш */
 $("order").onclick=()=>{
-
 if(!/^\d{6,15}$/.test($("uid").value.trim())){
-
 alert("UID-и дурустро ворид кунед.");
-
 }else{
-
 alert(
 "Пакети "+
 selected.amount.toLocaleString("en-US")+
 " лайк интихоб шуд. Фармоиш ҳоло фаъол нест; Backend ва пардохт бояд пайваст шаванд."
 );
-
 }
-
 };
-
 </script>
 </body>
 </html>
