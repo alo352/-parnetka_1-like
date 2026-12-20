@@ -27,13 +27,7 @@ class handler(BaseHTTPRequestHandler):
 
         return user
 
-    def do_GET(self):
-        user = self.check_admin()
-
-        if not user:
-            send_json(self, 403, {"error": "Admin access required"})
-            return
-
+        def do_GET(self):
         try:
             _firebase_app()
             saved = db.reference("settings/prices").get() or {}
