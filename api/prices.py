@@ -5,11 +5,14 @@ from firebase_admin import db
 from firebase_utils import _firebase_app, verify_request, send_json
 
 
+def calculate_price(likes):
+    return 2 + ((likes - 200) // 200) * 1.60
+
+
 class handler(BaseHTTPRequestHandler):
 
     def check_admin(self):
         user = verify_request(self)
-
         if not user:
             return None
 
@@ -33,7 +36,15 @@ class handler(BaseHTTPRequestHandler):
 
         try:
             _firebase_app()
-            prices = db.reference("settings/prices").get() or {}
+            saved = db.reference("settings/prices").get() or {}
+
+            prices = {}
+
+            for likes in range(200, 40001, 200):
+                prices[str(likes)] = saved.get(
+                    str(likes),
+                    round(calculate_price(likes), 2)
+                )
 
             send_json(self, 200, {
                 "success": True,
@@ -60,26 +71,24 @@ class handler(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(length))
 
             likes = int(data.get("likes", 0))
-            price = int(data.get("price", 0))
+            price = float(data.get("price", 0))
 
-            if likes not in [5000, 10000, 15000, 20000]:
+            if likes < 200 or likes > 40000 or likes % 200 != 0:
                 send_json(self, 400, {"error": "Invalid likes amount"})
                 return
 
-            if price < 1 or price > 1000000:
+            if price < 0.01 or price > 1000000:
                 send_json(self, 400, {"error": "Invalid price"})
                 return
 
             _firebase_app()
 
-            db.reference(
-                f"settings/prices/{likes}"
-            ).set(price)
+            db.reference(f"settings/prices/{likes}").set(round(price, 2))
 
             send_json(self, 200, {
                 "success": True,
                 "likes": likes,
-                "price": price
+                "price": round(price, 2)
             })
 
         except Exception:
