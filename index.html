@@ -320,12 +320,22 @@ $("who").textContent=u?.email||"";
 
 });
 
-const packs=[
-{amount:5000,tjs:40.40,stars:220},
-{amount:10000,tjs:80.40,stars:418},
-{amount:15000,tjs:120.40,stars:627},
-{amount:20000,tjs:160.40,stars:836}
-];
+const starsPrices = {
+  5000: 220,
+  10000: 418,
+  15000: 627,
+  20000: 836
+};
+
+const packs = [];
+
+for (let amount = 200; amount <= 40000; amount += 200) {
+  packs.push({
+    amount: amount,
+    tjs: 0,
+    stars: starsPrices[amount] || null
+  });
+}
 
 let selected=packs[0];
 
