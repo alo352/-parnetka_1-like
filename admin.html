@@ -1,143 +1,95 @@
-<!DOCTYPE html>
-<html lang="tg">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TEAM_M.1 Admin</title>
+import json
+import os
+from http.server import BaseHTTPRequestHandler
+from firebase_admin import db
+from firebase_utils import _firebase_app, verify_request, send_json
 
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#0b0814;color:white;
- font-family:Arial,sans-serif;padding:20px
-}
-.card{
- max-width:500px;margin:40px auto;
- background:#171225;padding:25px;border-radius:18px;
- border:1px solid #39275a
-}
-h1{color:#b78aff;text-align:center}
-input,button{
- width:100%;padding:13px;margin:9px 0;
- border-radius:10px;border:1px solid #45345f;
- background:#0d0a17;color:white
-}
-button{
- background:linear-gradient(90deg,#7c3aed,#db2777);
- border:0;font-weight:bold
-}
-#dashboard{display:none}
-.info{color:#aaa;font-size:14px}
-</style>
-</head>
 
-<body>
+def calculate_price(likes):
+    return 2 + ((likes - 200) // 200) * 1.60
 
-<div class="card" id="login">
-<h1>TEAM_M.1 ADMIN</h1>
-<p class="info">Ба панели администратор ворид шавед.</p>
 
-<input id="email" type="email" placeholder="Email">
-<input id="password" type="password" placeholder="Password">
+class handler(BaseHTTPRequestHandler):
 
-<button onclick="login()">Ворид шудан</button>
-<p id="message"></p>
-</div>
+    def check_admin(self):
+        user = verify_request(self)
+        if not user:
+            return None
 
-<div class="card" id="dashboard">
-<h1>🛡️ ADMIN PANEL</h1>
-<p id="adminInfo">Санҷиши ҳуқуқ...</p>
+        admins = {
+            value.strip()
+            for value in os.environ.get("ADMIN_UIDS", "").split(",")
+            if value.strip()
+        }
 
-<hr>
+        if user.get("uid") not in admins:
+            return None
 
-<h3>📊 Dashboard</h3>
-<p>Панели идоракунии TEAM_M.1</p>
+        return user
 
-<p class="info">
-Ин версия ҳоло танҳо воридшавӣ ва санҷиши Admin-ро иҷро мекунад.
-Идоракунии фармоишҳо ва нархҳо баъд пайваст карда мешавад.
-</p>
+    def do_GET(self):
+        user = self.check_admin()
 
-<button onclick="logout()">Баромадан</button>
-</div>
+        if not user:
+            send_json(self, 403, {"error": "Admin access required"})
+            return
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+        try:
+            _firebase_app()
+            saved = db.reference("settings/prices").get() or {}
 
-<script>
+            prices = {}
 
-// Firebase Web Config-и шумо
-const firebaseConfig = {
-  apiKey: "AIzaSyDs6yx-5VBRkpufmceF_uGI3fASN6epNfg",
-  authDomain: "ff-likes-bot-2026.firebaseapp.com",
-  projectId: "ff-likes-bot-2026",
-  appId: "1:768819935032:web:968d7ea9da8c29b33db3cd"
-};
+            for likes in range(200, 40001, 200):
+                prices[str(likes)] = saved.get(
+                    str(likes),
+                    round(calculate_price(likes), 2)
+                )
 
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
+            send_json(self, 200, {
+                "success": True,
+                "prices": prices
+            })
 
-async function login(){
- const email=document.getElementById("email").value;
- const password=document.getElementById("password").value;
- const message=document.getElementById("message");
+        except Exception:
+            send_json(self, 500, {"error": "Server error"})
 
- message.textContent="Дар ҳоли воридшавӣ...";
+    def do_POST(self):
+        user = self.check_admin()
 
- try{
-  await auth.signInWithEmailAndPassword(email,password);
- }catch(error){
-  message.textContent="Хато: "+error.message;
- }
-}
+        if not user:
+            send_json(self, 403, {"error": "Admin access required"})
+            return
 
-auth.onAuthStateChanged(async user=>{
- if(!user){
-  document.getElementById("login").style.display="block";
-  document.getElementById("dashboard").style.display="none";
-  return;
- }
+        try:
+            length = int(self.headers.get("Content-Length", 0))
 
- try{
-  const token=await user.getIdToken();
+            if length > 10000:
+                send_json(self, 413, {"error": "Request too large"})
+                return
 
-  const response=await fetch("/api/admin_check",{
-   headers:{
-    "Authorization":"Bearer "+token
-   }
-  });
+            data = json.loads(self.rfile.read(length))
 
-  if(response.status===403){
-   alert("Шумо Admin нестед!");
-   await auth.signOut();
-   return;
-  }
+            likes = int(data.get("likes", 0))
+            price = float(data.get("price", 0))
 
-  if(!response.ok){
-   alert("Хатои санҷиши Admin. Лутфан боз кӯшиш кунед.");
-   await auth.signOut();
-   return;
-  }
+            if likes < 200 or likes > 40000 or likes % 200 != 0:
+                send_json(self, 400, {"error": "Invalid likes amount"})
+                return
 
-  const data=await response.json();
+            if price < 0.01 or price > 1000000:
+                send_json(self, 400, {"error": "Invalid price"})
+                return
 
-  if(data.admin===true){
-   document.getElementById("login").style.display="none";
-   document.getElementById("dashboard").style.display="block";
-   document.getElementById("adminInfo").textContent=
-    "Admin тасдиқ шуд: "+user.email;
-  }
+            _firebase_app()
 
- }catch(error){
-  alert("Хатои сервер!");
-  await auth.signOut();
- }
-});
+            db.reference(f"settings/prices/{likes}").set(round(price, 2))
 
-function logout(){
- auth.signOut();
-}
+            send_json(self, 200, {
+                "success": True,
+                "likes": likes,
+                "price": round(price, 2)
+            })
 
-</script>
-</body>
-</html>
+        except Exception:
+            send_json(self, 400, {"error": "Invalid request"})
