@@ -131,8 +131,9 @@ async function checkAdmin(user){
     });
     const data=await response.json();
     if(!response.ok || !data.success){
-        throw new Error(data.error || "Шумо Admin нестед");
-    }
+    alert("ADMIN CHECK ERROR: " + JSON.stringify(data));
+    throw new Error(data.error || "Шумо Admin нестед");
+}
     document.getElementById("login").style.display="none";
     document.getElementById("dashboard").style.display="block";
     document.getElementById("adminStatus").textContent=
