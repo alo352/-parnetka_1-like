@@ -139,13 +139,6 @@ async function login(){
     }
 }
 
-    try{
-        await auth.signInWithEmailAndPassword(email,password);
-    }catch(e){
-        showMessage("Хатои воридшавӣ: "+e.message,true);
-    }
-}
-
 async function checkAdmin(user){
     const token=await user.getIdToken(true);
 
