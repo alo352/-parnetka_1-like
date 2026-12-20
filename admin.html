@@ -97,9 +97,11 @@ async function login(){
     }
     loginMessage.textContent="Воридшавӣ...";
     try{
-        const result=await auth.signInWithEmailAndPassword(email,password);
-        loginMessage.style.color="#5cff9d";
-        loginMessage.textContent="Firebase Login муваффақ шуд!";
+        const result = await auth.signInWithEmailAndPassword(email,password);
+
+alert("LOGIN OK: " + result.user.email);
+loginMessage.style.color="#5cff9d";
+loginMessage.textContent="Firebase Login муваффақ шуд!";
     }catch(e){
         loginMessage.style.color="#ff6464";
         loginMessage.innerHTML=
