@@ -130,7 +130,7 @@ async function checkAdmin(user){
         headers:{"Authorization":"Bearer "+token}
     });
     const data=await response.json();
-    if(!response.ok || !data.success){
+    if(!response.ok || data.admin !== true){
     alert("ADMIN CHECK ERROR: " + JSON.stringify(data));
     throw new Error(data.error || "Шумо Admin нестед");
 }
