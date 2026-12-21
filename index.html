@@ -340,16 +340,66 @@ showPrice();
 /* Автоматӣ гирифтани нархҳо */
 loadPrices();
 /* Фармоиш */
-$("order").onclick=()=>{
-if(!/^\d{6,15}$/.test($("uid").value.trim())){
+$("order").onclick=async()=>{
+
+const uid=$("uid").value.trim();
+
+if(!/^\d{6,15}$/.test(uid)){
 alert("UID-и дурустро ворид кунед.");
-}else{
-alert(
-"Пакети "+
-selected.amount.toLocaleString("en-US")+
-" лайк интихоб шуд. Фармоиш ҳоло фаъол нест; Backend ва пардохт бояд пайваст шаванд."
-);
+return;
 }
+
+const btn=$("order");
+btn.disabled=true;
+btn.textContent="Фармоиш сабт шуда истодааст...";
+
+try{
+
+const user=auth.currentUser;
+
+if(!user){
+throw new Error("Аввал ба аккаунт ворид шавед.");
+}
+
+const token=await user.getIdToken();
+
+const response=await fetch("/api/orders",{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer "+token
+},
+body:JSON.stringify({
+uid:uid,
+amount:selected.amount
+})
+});
+
+const data=await response.json();
+
+if(!response.ok || !data.success){
+throw new Error(data.error||"Фармоиш сабт нашуд.");
+}
+
+alert(
+"✅ Фармоиш бомуваффақият сабт шуд!\n\n"+
+"ID: "+data.orderId+"\n"+
+"UID: "+uid+"\n"+
+"Likes: "+selected.amount.toLocaleString("en-US")+"\n"+
+"Нарх: "+data.order.priceTJS+" сомонӣ"
+);
+
+}catch(error){
+
+alert("❌ Хато: "+error.message);
+
+}finally{
+
+btn.disabled=false;
+btn.textContent="Фармоиш додан";
+
+}
+
 };
 </script>
 </body>
