@@ -135,6 +135,8 @@ input {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 10px;
+  max-height: 500px;
+  overflow-y: auto;
 }
 
 .pkg {
@@ -218,8 +220,6 @@ input {
 
 <body>
 
-<!-- LOGIN / REGISTER -->
-
 <section id="auth" class="box">
   <div class="brand">🟣 TEAM_M.1 LIKES</div>
 
@@ -242,9 +242,6 @@ input {
     <div id="authMsg" class="msg"></div>
   </div>
 </section>
-
-
-<!-- CUSTOMER DASHBOARD -->
 
 <main id="app" class="wrap hidden">
 
@@ -274,8 +271,6 @@ input {
       <h1>Dashboard</h1>
       <p class="muted">Хуш омадед ба TEAM_M.1.</p>
 
-      <!-- STATISTICS -->
-
       <div class="stats">
 
         <div class="panel">
@@ -295,9 +290,6 @@ input {
 
       </div>
 
-
-      <!-- BUY LIKES -->
-
       <div class="panel" id="buy">
 
         <h3>❤️ Фармоиши Likes</h3>
@@ -313,14 +305,14 @@ input {
 
           <div>
             Миқдор:
-            <strong id="selectedAmount">5,000 Likes</strong>
+            <strong id="selectedAmount">200 Likes</strong>
           </div>
 
           <div style="margin-top:8px">
             Нарх:
-            <strong id="selectedTJS">40.40 сомонӣ</strong>
+            <strong id="selectedTJS">2.00 сомонӣ</strong>
             •
-            <strong id="selectedStars">220 ⭐</strong>
+            <strong id="selectedStars">11 ⭐ Stars</strong>
           </div>
 
         </div>
@@ -332,9 +324,6 @@ input {
         <p id="orderMsg" class="msg"></p>
 
       </div>
-
-
-      <!-- MY ORDERS -->
 
       <div class="panel" id="orders" style="margin-top:14px">
 
@@ -353,7 +342,6 @@ input {
     </section>
   </div>
 </main>
-
 
 <script type="module">
 
@@ -427,19 +415,11 @@ $("submitAuth").onclick = async () => {
 
     if (register) {
 
-      await createUserWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
+      await createUserWithEmailAndPassword(auth, email, password);
 
     } else {
 
-      await signInWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
+      await signInWithEmailAndPassword(auth, email, password);
 
     }
 
@@ -480,12 +460,23 @@ onAuthStateChanged(auth, async user => {
 
 // PACKAGES
 
-const packs = [
-  { amount: 5000, tjs: 40.40, stars: 220 },
-  { amount: 10000, tjs: 80.40, stars: 418 },
-  { amount: 15000, tjs: 120.40, stars: 627 },
-  { amount: 20000, tjs: 160.40, stars: 836 }
-];
+const packs = [];
+
+for (let amount = 200; amount <= 40000; amount += 200) {
+
+  const step = amount / 200;
+
+  const tjs = 2 + (step - 1) * 1.8;
+
+  const stars = Math.ceil(tjs * 220 / 40.4);
+
+  packs.push({
+    amount: amount,
+    tjs: Number(tjs.toFixed(2)),
+    stars: stars
+  });
+
+}
 
 let selected = packs[0];
 
@@ -679,8 +670,6 @@ async function loadOrders() {
       : Array.isArray(data.data)
       ? data.data
       : [];
-
-    // SORT NEWEST FIRST
 
     orders.sort((a, b) => {
 
