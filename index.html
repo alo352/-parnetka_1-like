@@ -1,406 +1,299 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="tg">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TEAM_M.1 • Likes</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TEAM_M.1 ADMIN</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <style>
-:root{
---bg:#090812;
---panel:#151326;
---line:#302944;
---purple:#8b5cf6;
---pink:#d946ef;
---text:#f5f3ff;
---muted:#aaa4c2;
-}
 *{box-sizing:border-box}
-body{
-margin:0;
-background:radial-gradient(ellipse at top right,#251344,transparent 40%),var(--bg);
-color:var(--text);
-font:15px system-ui,sans-serif;
-}
-.box{max-width:460px;margin:7vh auto;padding:18px}
-.card,.side,.panel{
-background:var(--panel);
-border:1px solid var(--line);
-border-radius:16px;
-padding:18px;
-}
-.brand{
-text-align:center;
-font-weight:900;
-font-size:21px;
-margin-bottom:20px;
-}
-.field{margin:14px 0}
-.field label{
-display:block;
-color:var(--muted);
-margin-bottom:7px;
-font-size:13px;
-}
-.field input,input{
-width:100%;
-padding:13px;
-border-radius:10px;
-border:1px solid var(--line);
-background:#0b0a14;
-color:white;
-}
-.btn{
-width:100%;
-padding:13px;
-border:0;
-border-radius:10px;
-margin-top:10px;
-color:white;
-font-weight:800;
-background:linear-gradient(90deg,var(--purple),var(--pink));
-cursor:pointer;
-}
-.secondary{background:#302944}
-.msg{font-size:13px;color:#fda4af;margin-top:12px}
-.hidden{display:none!important}
-.wrap{max-width:1100px;margin:auto;padding:20px}
-.top{
-display:flex;
-justify-content:space-between;
-gap:12px;
-align-items:center;
-margin-bottom:22px;
-}
-.layout{
-display:grid;
-grid-template-columns:190px 1fr;
-gap:18px;
-}
-.nav a{
-display:block;
-color:#c4b5fd;
-text-decoration:none;
-padding:10px;
-}
-.stats{
-display:grid;
-grid-template-columns:repeat(3,1fr);
-gap:12px;
-margin:15px 0;
-}
-.muted{color:var(--muted)}
-.packages{
-display:grid;
-grid-template-columns:repeat(2,1fr);
-gap:10px;
-}
-.pkg{
-background:#211a34;
-border:1px solid var(--line);
-padding:14px;
-border-radius:12px;
-cursor:pointer;
-color:var(--text);
-text-align:left;
-font:inherit;
-}
-.pkg.active{
-border-color:var(--purple);
-box-shadow:0 0 0 1px var(--purple);
-background:#302044;
-}
-.pkg strong,.pkg span{display:block}
-.pkg span{
-color:#c4b5fd;
-font-size:13px;
-margin-top:4px;
-}
-.pricebox{
-border:1px solid var(--line);
-border-radius:12px;
-padding:14px;
-margin-top:14px;
-background:#0b0a14;
-}
-@media(max-width:700px){
-.layout,.stats{grid-template-columns:1fr}
-.top{align-items:flex-start;flex-wrap:wrap}
-}
+body{margin:0;padding:20px;background:#0b1020;color:white;font-family:Arial,sans-serif}
+.container{max-width:1000px;margin:30px auto;background:#151d32;padding:25px;border-radius:18px}
+h2{text-align:center;color:#8b9cff}
+input,select,button{width:100%;padding:13px;margin:8px 0;border:0;border-radius:9px;font-size:15px}
+input,select{background:#26324d;color:white}
+button{background:#5865f2;color:white;font-weight:bold}
+#dashboard{display:none}
+#message,#ordersMessage{text-align:center;margin:12px 0;overflow-wrap:anywhere}
+.price-list{max-height:350px;overflow-y:auto;background:#0b1020;border-radius:10px;padding:10px}
+.price-row{display:flex;justify-content:space-between;padding:9px;border-bottom:1px solid #26324d;font-size:14px}
+.small{color:#aab5d1;font-size:13px}
+.table-wrap{overflow-x:auto;margin-top:15px}
+table{width:100%;border-collapse:collapse;min-width:850px;background:#0b1020}
+th,td{border:1px solid #26324d;padding:10px;text-align:center;font-size:13px}
+th{background:#26324d;color:#aab5ff}
+td button{width:auto;padding:8px;margin:3px;font-size:12px}
+.status-pending{color:#ffd166}
+.status-completed{color:#5cff9d}
+.status-cancelled{color:#ff6464}
 </style>
 </head>
 <body>
-<section id="auth" class="box">
-<div class="brand">🟣 TEAM_M.1 LIKES</div>
-<div class="card">
-<h2 id="authTitle">Воридшавӣ</h2>
-<div class="field">
-<label>Email</label>
-<input id="email" type="email" autocomplete="email">
+<div class="container">
+<h2>TEAM_M.1 ADMIN</h2>
+<div id="login">
+<h3>Воридшавӣ</h3>
+<input id="email" type="email" placeholder="Email" autocomplete="username">
+<input id="password" type="password" placeholder="Password" autocomplete="current-password">
+<button onclick="login()">Ворид шудан</button>
+<button onclick="resetPassword()" style="background:#303f60">Reset Password</button>
+<p id="loginMessage"></p>
 </div>
-<div class="field">
-<label>Парол</label>
-<input id="password" type="password" minlength="6" autocomplete="current-password">
+<div id="dashboard">
+<h3>Dashboard</h3>
+<p id="adminStatus" class="small"></p>
+<h3>Идоракунии нархҳо</h3>
+<label>Миқдори лайк:</label>
+<select id="likes" onchange="showSelectedPrice()"></select>
+<label>Нарх бо сомонӣ:</label>
+<input id="price" type="number" step="0.01" min="0.01">
+<button onclick="savePrice()">Сабти нарх</button>
+<p id="message"></p>
+<h3>Рӯйхати ҳамаи нархҳо</h3>
+<div class="price-list" id="priceList"></div>
+<hr style="border-color:#26324d;margin:25px 0">
+<h3>📦 Фармоишҳои корбарон</h3>
+<button onclick="loadOrders()">🔄 Навсозии фармоишҳо</button>
+<p id="ordersMessage"></p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Order ID</th>
+<th>Email</th>
+<th>Free Fire UID</th>
+<th>Likes</th>
+<th>Нарх (TJS)</th>
+<th>Stars</th>
+<th>Статус</th>
+<th>Идора</th>
+</tr>
+</thead>
+<tbody id="ordersTable">
+<tr><td colspan="8">Фармоишҳо ҳоло бор нашудаанд.</td></tr>
+</tbody>
+</table>
 </div>
-<button class="btn" id="submitAuth">Ворид шудан</button>
-<button class="btn secondary" id="switchAuth">Сабти ном</button>
-<div id="authMsg" class="msg"></div>
-</div>
-</section>
-<main id="app" class="wrap hidden">
-<header class="top">
-<div class="brand">
-TEAM_M.1 <span style="color:#a78bfa">LIKES</span>
-</div>
-<div>
-<span id="who"></span>
-<button class="btn secondary" id="logout" style="width:auto">
-Баромадан
-</button>
-</div>
-</header>
-<div class="layout">
-<aside class="side nav">
-<a href="#">🏠 Dashboard</a>
-<a href="#buy">❤️ Buy Likes</a>
-<a href="#orders">📦 My Orders</a>
-</aside>
-<section>
-<h1>Dashboard</h1>
-<p class="muted">Хуш омадед ба TEAM_M.1.</p>
-<div class="stats">
-<div class="panel">Баланс<h2>0 ⭐</h2></div>
-<div class="panel">Фармоишҳо<h2>0</h2></div>
-<div class="panel">Анҷомшуда<h2>0</h2></div>
-</div>
-<div class="panel" id="buy">
-<h3>❤️ Фармоиши Likes</h3>
-<label for="uid">Free Fire UID</label>
-<input id="uid" inputmode="numeric" placeholder="UID">
-<p class="muted">Пакетро интихоб кунед</p>
-<div class="packages" id="packages"></div>
-<div class="pricebox">
-<div>
-Миқдор:
-<strong id="selectedAmount">5,000 Likes</strong>
-</div>
-<div style="margin-top:8px">
-Нарх:
-<strong id="selectedTJS">40.40 сомонӣ</strong>
-•
-<strong id="selectedStars">220 ⭐</strong>
+<button onclick="logout()" style="background:#d94343;margin-top:25px">Баромадан</button>
 </div>
 </div>
-<button class="btn" id="order">
-Фармоиш додан
-</button>
-<p class="muted">
-Фармоиши воқеӣ ва пардохт ҳоло фаъол нестанд.
-Backend бояд пайваст шавад.
-</p>
-</div>
-<div class="panel" id="orders" style="margin-top:14px">
-<h3>📦 Фармоишҳои охирин</h3>
-<p class="muted">Ҳоло фармоиш нест.</p>
-</div>
-</section>
-</div>
-</main>
-<script type="module">
-import{initializeApp}
-from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-import{
-getAuth,
-createUserWithEmailAndPassword,
-signInWithEmailAndPassword,
-onAuthStateChanged,
-signOut
-}
-from"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-const cfg={
-apiKey:"AIzaSyDs6yx-5VBRkpufmceF_uGI3fASN6epNfg",
-authDomain:"ff-likes-bot-2026.firebaseapp.com",
-databaseURL:"https://ff-likes-bot-2026-default-rtdb.firebaseio.com",
-projectId:"ff-likes-bot-2026",
-storageBucket:"ff-likes-bot-2026.firebasestorage.app",
-messagingSenderId:"768819935032",
-appId:"1:768819935032:web:968d7ea9da8c29b33db3cd"
+<script>
+const firebaseConfig = {
+apiKey: "AIzaSyDs6yx-5VBRkpufmceF_uGI3fASN6epNfg",
+authDomain: "ff-likes-bot-2026.firebaseapp.com",
+projectId: "ff-likes-bot-2026",
+appId: "1:768819935032:web:968d7ea9da8c29b33db3cd"
 };
-const auth=getAuth(initializeApp(cfg));
-let register=false;
-const $=id=>document.getElementById(id);
-$("switchAuth").onclick=()=>{
-register=!register;
-$("authTitle").textContent=
-register?"Сабти ном":"Воридшавӣ";
-$("submitAuth").textContent=
-register?"Сохтани аккаунт":"Ворид шудан";
-$("switchAuth").textContent=
-register
-?"Аллакай аккаунт доред? Ворид шавед"
-:"Сабти ном";
-$("authMsg").textContent="";
-};
-$("submitAuth").onclick=async()=>{
-let email=$("email").value.trim();
-let password=$("password").value;
-$("authMsg").textContent="";
-try{
-if(!email||password.length<6)
-throw Error("Email ва пароли на кам аз 6 рамзро ворид кунед.");
-if(register){
-await createUserWithEmailAndPassword(auth,email,password);
-}else{
-await signInWithEmailAndPassword(auth,email,password);
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const likesSelect=document.getElementById("likes");
+for(let i=200;i<=40000;i+=200){
+const option=document.createElement("option");
+option.value=i;
+option.textContent=i.toLocaleString("en-US")+" лайк";
+likesSelect.appendChild(option);
 }
-}catch(e){
-$("authMsg").textContent=
-e.code==="auth/email-already-in-use"
-?"Ин email аллакай сабт шудааст."
-:e.code==="auth/invalid-credential"
-?"Email ё парол нодуруст аст."
-:e.message;
-}
-};
-$("logout").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,u=>{
-$("auth").classList.toggle("hidden",!!u);
-$("app").classList.toggle("hidden",!u);
-$("who").textContent=u?.email||"";
-});
-const starsPrices = {
-  5000: 220,
-  10000: 418,
-  15000: 627,
-  20000: 836
-};
-const packs = [];
-for (let amount = 200; amount <= 40000; amount += 200) {
-  packs.push({
-    amount: amount,
-    tjs: 0,
-    stars: starsPrices[amount] || null
-  });
-}
-let selected=packs[0];
-function render(){
-const holder=$("packages");
-holder.innerHTML="";
-packs.forEach(p=>{
-const b=document.createElement("button");
-b.type="button";
-b.className="pkg"+
-(p.amount===selected.amount?" active":"");
-b.innerHTML=`
-<strong>${p.amount.toLocaleString("en-US")} Likes</strong>
-<span>${p.tjs.toFixed(2)} сомонӣ</span>
-<span>${p.stars ? p.stars+" ⭐ Stars" : "Stars дастрас нест"}</span>
-`;
-b.onclick=()=>{
-selected=p;
-render();
-showPrice();
-};
-holder.appendChild(b);
-});
-}
-function showPrice(){
-$("selectedAmount").textContent=
-selected.amount.toLocaleString("en-US")+" Likes";
-$("selectedTJS").textContent=
-selected.tjs.toFixed(2)+" сомонӣ";
-$("selectedStars").textContent=
-selected.stars ? selected.stars+" ⭐" : "Stars дастрас нест";
-}
-/* Гирифтани нархҳо аз API */
-async function loadPrices(){
-try{
-const response = await fetch("/api/prices", {
-  cache: "no-store"
-});
-const data = await response.json();
-if(!response.ok || data.success !== true){
-throw new Error("Хатои гирифтани нархҳо");
-}
-packs.forEach(p=>{
-const price = data.prices[String(p.amount)];
-if(price !== undefined && price !== null){
-p.tjs = Number(price);
-}
-});
-render();
-showPrice();
-console.log("Нархҳо бомуваффақият гирифта шуданд.");
-}catch(error){
-console.error("Prices error:", error);
-}
-}
-/* Намоиши пакетҳо */
-render();
-showPrice();
-/* Автоматӣ гирифтани нархҳо */
-loadPrices();
-/* Фармоиш */
-$("order").onclick=async()=>{
-
-const uid=$("uid").value.trim();
-
-if(!/^\d{6,15}$/.test(uid)){
-alert("UID-и дурустро ворид кунед.");
+async function login(){
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+const loginMessage=document.getElementById("loginMessage");
+if(!email||!password){
+loginMessage.textContent="Email ва Password-ро пур кунед!";
 return;
 }
-
-const btn=$("order");
-btn.disabled=true;
-btn.textContent="Фармоиш сабт шуда истодааст...";
-
+loginMessage.textContent="Воридшавӣ...";
 try{
-
-const user=auth.currentUser;
-
-if(!user){
-throw new Error("Аввал ба аккаунт ворид шавед.");
+await auth.signInWithEmailAndPassword(email,password);
+loginMessage.style.color="#5cff9d";
+loginMessage.textContent="Firebase Login муваффақ шуд!";
+}catch(e){
+loginMessage.style.color="#ff6464";
+loginMessage.innerHTML="ХАТОИ FIREBASE:<br>Code: "+escapeHTML(e.code)+"<br>Message: "+escapeHTML(e.message);
+console.error(e);
 }
-
-const token=await user.getIdToken();
-
-const response=await fetch("/api/orders",{
-method:"POST",
-headers:{
-"Content-Type":"application/json",
-"Authorization":"Bearer "+token
-},
-body:JSON.stringify({
-uid:uid,
-amount:selected.amount
-})
-});
-
+}
+async function resetPassword(){
+const email=document.getElementById("email").value.trim();
+if(!email){alert("Аввал Email-ро навис!");return;}
+try{
+await auth.sendPasswordResetEmail(email);
+alert("Reset Password ба Gmail фиристода шуд!");
+}catch(e){
+alert("Code: "+e.code+"\n"+e.message);
+}
+}
+async function checkAdmin(user){
+const token=await user.getIdToken(true);
+const response=await fetch("/api/admin_check",{headers:{"Authorization":"Bearer "+token}});
 const data=await response.json();
-
-if(!response.ok || !data.success){
-throw new Error(data.error||"Фармоиш сабт нашуд.");
+if(!response.ok||data.admin!==true){
+throw new Error(data.error||"Шумо Admin нестед");
 }
-
-alert(
-"✅ Фармоиш бомуваффақият сабт шуд!\n\n"+
-"ID: "+data.orderId+"\n"+
-"UID: "+uid+"\n"+
-"Likes: "+selected.amount.toLocaleString("en-US")+"\n"+
-"Нарх: "+data.order.priceTJS+" сомонӣ"
-);
-
-}catch(error){
-
-alert("❌ Хато: "+error.message);
-
-}finally{
-
-btn.disabled=false;
-btn.textContent="Фармоиш додан";
-
+document.getElementById("login").style.display="none";
+document.getElementById("dashboard").style.display="block";
+document.getElementById("adminStatus").textContent="Admin тасдиқ шуд: "+user.email;
+await loadPrices();
+await loadOrders();
 }
-
-};
+auth.onAuthStateChanged(async user=>{
+if(user){
+try{await checkAdmin(user);}
+catch(e){showMessage(e.message,true);await auth.signOut();}
+}else{
+document.getElementById("login").style.display="block";
+document.getElementById("dashboard").style.display="none";
+}
+});
+async function loadPrices(){
+const token=await auth.currentUser.getIdToken();
+const response=await fetch("/api/prices",{headers:{"Authorization":"Bearer "+token}});
+const data=await response.json();
+if(!response.ok||!data.success)throw new Error(data.error||"Хатои гирифтани нархҳо");
+const prices=data.prices;
+const list=document.getElementById("priceList");
+list.innerHTML="";
+Object.keys(prices).sort((a,b)=>Number(a)-Number(b)).forEach(likes=>{
+const row=document.createElement("div");
+row.className="price-row";
+const amount=document.createElement("span");
+amount.textContent=Number(likes).toLocaleString("en-US")+" лайк";
+const value=document.createElement("strong");
+value.textContent=Number(prices[likes]).toFixed(2)+" сомонӣ";
+row.append(amount,value);
+list.appendChild(row);
+});
+await showSelectedPrice();
+}
+async function showSelectedPrice(){
+if(!auth.currentUser)return;
+const token=await auth.currentUser.getIdToken();
+const response=await fetch("/api/prices",{headers:{"Authorization":"Bearer "+token}});
+const data=await response.json();
+if(response.ok&&data.success){
+document.getElementById("price").value=Number(data.prices[likesSelect.value]).toFixed(2);
+}
+}
+async function savePrice(){
+const likes=Number(likesSelect.value);
+const price=Number(document.getElementById("price").value);
+if(!Number.isFinite(price)||price<=0){
+showMessage("Нархро дуруст ворид кунед",true);
+return;
+}
+try{
+const token=await auth.currentUser.getIdToken();
+const response=await fetch("/api/prices",{
+method:"POST",
+headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},
+body:JSON.stringify({likes,price})
+});
+const data=await response.json();
+if(!response.ok||!data.success)throw new Error(data.error||"Хатои сабт");
+showMessage("Нарх бомуваффақият сабт шуд!");
+await loadPrices();
+}catch(e){showMessage(e.message,true);}
+}
+async function loadOrders(){
+const tbody=document.getElementById("ordersTable");
+const message=document.getElementById("ordersMessage");
+tbody.innerHTML="<tr><td colspan='8'>Бор шуда истодааст...</td></tr>";
+message.textContent="";
+try{
+const user=auth.currentUser;
+if(!user)throw new Error("Аввал ба аккаунт ворид шавед");
+const token=await user.getIdToken();
+const response=await fetch("/api/admin_orders",{headers:{"Authorization":"Bearer "+token}});
+const data=await response.json();
+if(!response.ok||!data.success)throw new Error(data.error||"Хатои гирифтани фармоишҳо");
+const entries=Object.entries(data.orders||{});
+if(entries.length===0){
+tbody.innerHTML="<tr><td colspan='8'>Фармоиш вуҷуд надорад.</td></tr>";
+return;
+}
+entries.sort((a,b)=>new Date(b[1].createdAt||0)-new Date(a[1].createdAt||0));
+tbody.innerHTML="";
+entries.forEach(([orderId,order])=>{
+const tr=document.createElement("tr");
+[
+orderId,
+order.email||"",
+order.freeFireUID||"",
+Number(order.likes||0).toLocaleString("en-US"),
+Number(order.priceTJS||0).toFixed(2),
+order.stars??"-"
+].forEach(value=>{
+const td=document.createElement("td");
+td.textContent=String(value);
+tr.appendChild(td);
+});
+const statusTd=document.createElement("td");
+const status=order.status||"pending";
+statusTd.textContent=status==="completed"?"✅ Иҷро шуд":status==="cancelled"?"❌ Бекор шуд":"⏳ Дар интизорӣ";
+statusTd.className="status-"+status;
+tr.appendChild(statusTd);
+const actionTd=document.createElement("td");
+const completedBtn=document.createElement("button");
+completedBtn.textContent="✅ Иҷро шуд";
+completedBtn.style.background="#16834a";
+completedBtn.onclick=()=>updateOrderStatus(orderId,"completed");
+const cancelledBtn=document.createElement("button");
+cancelledBtn.textContent="❌ Бекор";
+cancelledBtn.style.background="#d94343";
+cancelledBtn.onclick=()=>updateOrderStatus(orderId,"cancelled");
+const pendingBtn=document.createElement("button");
+pendingBtn.textContent="⏳ Интизорӣ";
+pendingBtn.style.background="#5865f2";
+pendingBtn.onclick=()=>updateOrderStatus(orderId,"pending");
+actionTd.append(completedBtn,cancelledBtn,pendingBtn);
+tr.appendChild(actionTd);
+tbody.appendChild(tr);
+});
+message.style.color="#5cff9d";
+message.textContent="Фармоишҳо: "+entries.length;
+}catch(e){
+tbody.innerHTML="<tr><td colspan='8'>Хатогӣ ҳангоми боркунӣ.</td></tr>";
+message.style.color="#ff6464";
+message.textContent=e.message;
+}
+}
+async function updateOrderStatus(orderId,status){
+if(!confirm("Статуси фармоишро тағйир диҳем?"))return;
+try{
+const user=auth.currentUser;
+if(!user)throw new Error("Аввал ворид шавед");
+const token=await user.getIdToken();
+const response=await fetch("/api/order_status",{
+method:"POST",
+headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},
+body:JSON.stringify({orderId:orderId,status:status})
+});
+const data=await response.json();
+if(!response.ok||!data.success)throw new Error(data.error||"Статус тағйир дода нашуд");
+document.getElementById("ordersMessage").style.color="#5cff9d";
+document.getElementById("ordersMessage").textContent="Статус бомуваффақият тағйир ёфт!";
+await loadOrders();
+}catch(e){
+document.getElementById("ordersMessage").style.color="#ff6464";
+document.getElementById("ordersMessage").textContent=e.message;
+}
+}
+function showMessage(message,error=false){
+const el=document.getElementById("message");
+el.textContent=message;
+el.style.color=error?"#ff6464":"#5cff9d";
+}
+function escapeHTML(value){
+return String(value)
+.replaceAll("&","&amp;")
+.replaceAll("<","&lt;")
+.replaceAll(">","&gt;")
+.replaceAll('"',"&quot;")
+.replaceAll("'","&#039;");
+}
+async function logout(){
+await auth.signOut();
+}
 </script>
 </body>
 </html>
