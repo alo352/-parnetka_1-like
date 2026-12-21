@@ -342,12 +342,20 @@ try{
 
 const data=await api("/api/orders");
 
-const arr=Array.isArray(data)?data:(data.orders||[]);
+const arr = Array.isArray(data)
+  ? data
+  : Array.isArray(data.orders)
+    ? data.orders
+    : data.orders && typeof data.orders === "object"
+      ? Object.values(data.orders)
+      : data && typeof data === "object"
+        ? Object.values(data)
+        : [];
 
 $("orderCount").textContent=arr.length;
 
-$("doneCount").textContent=
-arr.filter(o=>o.status==="completed").length;
+$("doneCount").textContent =
+arr.filter(o => o && o.status === "completed").length;
 
 if(!arr.length){
 
